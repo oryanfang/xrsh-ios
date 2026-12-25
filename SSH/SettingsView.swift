@@ -56,7 +56,7 @@ struct SettingsView: View {
     private let securityWords = "安全 密码 钥匙串 主机 密钥 清除 记住 security password keychain host key remember"
     private let filesWords = "文件 下载 文件夹 传文件 位置 files download folder transfer location"
     private let languageWords = "语言 language english 中文 切换"
-    private let aboutWords = "关于 版本 构建 编号 越狱 shell 开源 许可 about version build jailbreak open source license"
+    private let aboutWords = "关于 版本 构建 编号 越狱 shell 开源 许可 捐赠 about version build jailbreak open source license donate 反馈 feedback discord"
 
     var body: some View {
         NavigationStack {
@@ -269,6 +269,9 @@ struct SettingsView: View {
             LabeledContent(tr("版本"), value: Self.versionText)
             LabeledContent(tr("构建编号"), value: Self.buildStamp ?? "—")
             NavigationLink(tr("开源许可")) { LicensesView() }
+            // 经软件源里的跳转页打开，换邀请链接时只改那一页，不用发新版
+            Link("Discord", destination: URL(string: "https://oryanfang.github.io/repo/discord/")!)
+            NavigationLink(tr("捐赠")) { DonateView() }
             LabeledContent(tr("真 shell")) {
                 Text(Self.shellText)
                     .foregroundStyle(.secondary)
@@ -343,5 +346,31 @@ struct SettingsView: View {
     private static var shellText: String {
         if let launch = PTYSession.detect() { return launch.shell }
         return tr("未检测到，使用自带小命令行")
+    }
+}
+
+/// 捐赠：微信赞赏码（外国人的微信可以绑 Visa / Mastercard 付款）。只让截屏后在微信里从相册扫
+struct DonateView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            Image("WeChatReward")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 260)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+            Text(tr("截屏后打开微信 › 扫一扫 › 相册，选这张截图。"))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 300)
+            Button(tr("打开微信")) {
+                if let url = URL(string: "weixin://") { UIApplication.shared.open(url) }
+            }
+        }
+        .padding(32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle(tr("捐赠"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
